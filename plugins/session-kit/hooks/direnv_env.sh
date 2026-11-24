@@ -8,7 +8,10 @@
 #
 # The export is computed from the project root with direnv's own state
 # unset, so it is the whole environment every time and not a diff against
-# whatever the app started with: writing it twice equals writing it once.
+# whatever the app started with. Each run replaces the file whole: the file
+# lasts the session and SessionStart fires again on every compaction, /clear
+# and resume, and Claude Code puts the file on each Bash call's command line,
+# which fails with E2BIG past about 1 MB.
 #
 # A project with no .envrc is left alone, silently. A project with one where
 # direnv is missing or the file is not allowed gets one line saying so, and
@@ -45,10 +48,12 @@ case "$exports" in
     *) refuse "direnv exported no PATH from $root" ;;
 esac
 
-printf '%s\n' "$exports" >>"$CLAUDE_ENV_FILE"
+next=$(mktemp "$CLAUDE_ENV_FILE.XXXXXX") || exit 0
+printf '%s\n' "$exports" >"$next"
 # direnv's PATH replaces the whole PATH, so the plugin's own commands go back
 # on its end, behind the project's tools.
 if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ]; then
-    printf 'export PATH="$PATH":%q\n' "$CLAUDE_PLUGIN_ROOT/bin" >>"$CLAUDE_ENV_FILE"
+    printf 'export PATH="$PATH":%q\n' "$CLAUDE_PLUGIN_ROOT/bin" >>"$next"
 fi
+mv -f "$next" "$CLAUDE_ENV_FILE" || rm -f "$next"
 exit 0

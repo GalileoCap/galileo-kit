@@ -37,6 +37,20 @@ expect "the plugin's bin stays on PATH after the export" present "$got"
 case "$path" in *":$work/plugin root/bin") got=last ;; *) got="$path" ;; esac
 expect "the plugin's bin comes last" last "$got"
 
+# SessionStart fires again on each compaction, /clear and resume against the
+# same env file, which grew past the exec limit when every run appended.
+write_env() {
+    PATH="$work/tools:$PATH" CLAUDE_ENV_FILE="$work/env" CLAUDE_PROJECT_DIR="$work/project" \
+        CLAUDE_PLUGIN_ROOT="$work/plugin root" bash "$here/direnv_env.sh" </dev/null >/dev/null
+}
+printf 'export PATH=/old;\nexport PATH="$PATH":/old/bin\n%.0s' 1 2 3 >"$work/env"
+write_env
+once=$(wc -c <"$work/env")
+write_env
+write_env
+expect "three runs leave one copy, replacing what earlier versions grew" 2 "$(grep -c '^export PATH=' "$work/env")"
+expect "the file's size holds across runs" "$once" "$(wc -c <"$work/env")"
+
 rm "$work/project/.envrc"
 : >"$work/env"
 CLAUDE_ENV_FILE="$work/env" CLAUDE_PROJECT_DIR="$work/project" CLAUDE_PLUGIN_ROOT="$work/plugin root" \

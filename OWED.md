@@ -316,6 +316,12 @@ Each stage of a chain is written to `local-scratch/session-kit-chain-<session id
 
 `session-suppressions` reads a reason on through the comment lines under its marker and through the comment block above it, reads quoted words in a reason, and takes prose inside a block comment for no marker. A project's index may go stale, since some reasons now read longer and some prose sites leave it. In each project that keeps one, run `session-suppressions index` and commit it with the project's own objective, then `session-suppressions check`. To see: in tagents' lane2 the check fails 54 markers, down from 129, each with no reason or a short one.
 
+## At the install of session-kit 0.56.6
+
+### main, A12: the direnv hook replaces the env file
+
+`direnv_env.sh` writes `$CLAUDE_ENV_FILE` whole on each run, so the file holds one copy of the flake's environment however many compactions, `/clear`s and resumes the session sees. The hook's next SessionStart rewrites a file earlier versions grew, so a session failing with E2BIG recovers on its next resume once 0.56.6 is installed, with nothing to delete by hand. To see: in tagents' lane5, after a resume, `wc -c ~/.claude/session-env/caaf69a6-*/sessionstart-hook-*.sh` shows about 11 KB, and a Bash call runs.
+
 ## On each machine whose ~/.claude/CLAUDE.md links to the kit
 
 ### main, A80: the global rules imported into the user's file
