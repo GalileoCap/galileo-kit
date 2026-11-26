@@ -89,6 +89,7 @@ case("a colon after the marker is not the reason", "h.ts:1  @ts-ignore  the type
 root = project({
     **CLEAN,
     "node_modules/x.js": f"{TS_IGNORE}\n",
+    "local-scratch/x.py": f"{NOQA}\n",
     "env/pyvenv.cfg": "home = /usr/bin\n",
     "env/lib/site.py": f"{NOQA}\n",
     "CLAUDE.md": f"Never {NOQA}.\n",
@@ -97,7 +98,7 @@ root = project({
 })
 run(root, "index")
 code, out = run(root, "check")
-case("a marker in node_modules, in a venv, in prose, in the index, in a string or a docstring is not a site", code == 0 and "2 suppressions" in out, out)
+case("a marker in node_modules, in local-scratch, in a venv, in prose, in the index, in a string or a docstring is not a site", code == 0 and "2 suppressions" in out, out)
 
 root = project({
     ".claude/claude-kit.json": '{"suppressions": {"index": "docs/escapes.md", "skip": ["vendor"]}}',

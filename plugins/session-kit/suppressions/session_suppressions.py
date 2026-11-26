@@ -14,7 +14,7 @@ prints one line per problem and exits 1: a marker without a reason, and an
 index that is missing or stale. ``.claude/claude-kit.json`` may set, under
 ``suppressions``, the ``index`` path and the ``skip`` directories. A rule
 relaxed in a config file is outside this check. Prose files, the index
-itself, dependencies and virtual environments (a directory holding
+itself, ``local-scratch/``, dependencies and virtual environments (a directory holding
 ``pyvenv.cfg`` or named ``site-packages``) are never read for markers. A
 marker inside a string or a docstring is a mention, a test's fixture or a
 reader's pattern, and is no site: Python files are read through the
@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 SOURCE_SUFFIXES = {".py", ".pyi", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts"}
-SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__", ".direnv", ".ruff_cache", ".pytest_cache"}
+SKIP_DIRS = {".git", "node_modules", "local-scratch", ".venv", "venv", "dist", "build", "__pycache__", ".direnv", ".ruff_cache", ".pytest_cache"}
 DEFAULT_INDEX = "docs/suppressions.md"
 MIN_WORDS = 3
 
