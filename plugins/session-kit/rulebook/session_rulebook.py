@@ -2,13 +2,16 @@
 
 Every turn loads the rules: the user's ``~/.claude/CLAUDE.md`` and the
 project's ``CLAUDE.md``, each with the files its ``@path`` lines import, the
-files under ``.claude/rules/``, and ``CLAUDE.local.md``. A skill is loaded
-when its work starts, so the skills are a budget of their own. Instruction
-following degrades as instructions stack, so each group has a budget, and
-``session-rulebook`` counts the words of each file, prints the two totals
-against their budgets, and exits 1 when one is over: a rule that takes the
-rulebook over its budget removes another. ``.claude/claude-kit.json`` may
-set, under ``rulebook``, the ``rules`` and ``skills`` budgets in words and
+and the files under ``.claude/rules/``. A skill is loaded when its work
+starts, so the skills are a budget of their own. The handoff,
+``CLAUDE.local.md`` with its imports, is loaded every turn too, but it is
+the session's state and not a rule, so it has a ceiling of its own instead
+of a share of the rules' budget. Instruction following degrades as
+instructions stack, so each group has a budget, and ``session-rulebook``
+counts the words of each file, prints the three totals against their
+budgets, and exits 1 when one is over: a rule that takes the rulebook over
+its budget removes another. ``.claude/claude-kit.json`` may set, under
+``rulebook``, the ``rules``, ``skills`` and ``local`` budgets in words and
 ``skills_from``, globs of further skill files from the root (a plugin
 repository names its own). Standard library only.
 
@@ -30,6 +33,7 @@ from pathlib import Path
 
 RULES_BUDGET = 7500
 SKILLS_BUDGET = 16000
+LOCAL_BUDGET = 800
 IMPORT_DEPTH = 5
 MEASURE_DIR = Path.home() / ".claude" / "session-kit" / "measure"
 
@@ -38,6 +42,7 @@ MEASURE_DIR = Path.home() / ".claude" / "session-kit" / "measure"
 class Settings:
     rules: int = RULES_BUDGET
     skills: int = SKILLS_BUDGET
+    local: int = LOCAL_BUDGET
     skills_from: list[str] = field(default_factory=list)
 
 
@@ -54,6 +59,8 @@ def read_settings(root: Path) -> Settings:
         settings.rules = block["rules"]
     if isinstance(block.get("skills"), int):
         settings.skills = block["skills"]
+    if isinstance(block.get("local"), int):
+        settings.local = block["local"]
     if isinstance(block.get("skills_from"), list):
         settings.skills_from = [g for g in block["skills_from"] if isinstance(g, str)]
     return settings
@@ -81,13 +88,16 @@ def with_imports(path: Path, seen: set[Path], depth: int = 0) -> list[Path]:
     return found
 
 
-def rule_files(root: Path, claude_dir: Path) -> list[Path]:
-    seen: set[Path] = set()
+def rule_files(root: Path, claude_dir: Path, seen: set[Path]) -> list[Path]:
     found = with_imports(claude_dir / "CLAUDE.md", seen)
     found += with_imports(root / "CLAUDE.md", seen)
     found += [p for p in sorted((root / ".claude" / "rules").rglob("*.md")) if p.resolve() not in seen]
-    found += with_imports(root / "CLAUDE.local.md", seen)
     return found
+
+
+def local_files(root: Path, seen: set[Path]) -> list[Path]:
+    """The handoff and what it imports, less any file the rules already count."""
+    return with_imports(root / "CLAUDE.local.md", seen)
 
 
 def skill_files(root: Path, settings: Settings) -> list[Path]:
@@ -183,15 +193,18 @@ def main() -> int:
     args = parser.parse_args()
     root = Path(args.root).resolve()
     settings = read_settings(root)
-    rules = rule_files(root, Path(args.claude_dir).expanduser())
-    ours = {p.resolve() for p in rules if p.resolve().is_relative_to(root)}
+    seen: set[Path] = set()
+    rules = rule_files(root, Path(args.claude_dir).expanduser(), seen)
+    local = local_files(root, seen)
+    ours = {p.resolve() for p in rules + local if p.resolve().is_relative_to(root)}
     measured = latest_measured(Path(args.measure_dir).expanduser(), ours)
     rules_lines, rules_over = report("rules", rules, settings.rules, root, measured)
+    local_lines, local_over = report("handoff", local, settings.local, root, measured)
     skills_lines, skills_over = report("skills", skill_files(root, settings), settings.skills, root)
-    engine_lines = engine_report(measured, rules, root) if measured else []
-    for line in rules_lines + skills_lines + engine_lines:
+    engine_lines = engine_report(measured, rules + local, root) if measured else []
+    for line in rules_lines + local_lines + skills_lines + engine_lines:
         print(line)
-    return 1 if rules_over or skills_over else 0
+    return 1 if rules_over or local_over or skills_over else 0
 
 
 if __name__ == "__main__":

@@ -322,6 +322,12 @@ Each stage of a chain is written to `local-scratch/session-kit-chain-<session id
 
 `direnv_env.sh` writes `$CLAUDE_ENV_FILE` whole on each run, so the file holds one copy of the flake's environment however many compactions, `/clear`s and resumes the session sees. The hook's next SessionStart rewrites a file earlier versions grew, so a session failing with E2BIG recovers on its next resume once 0.56.6 is installed, with nothing to delete by hand. To see: in tagents' lane5, after a resume, `wc -c ~/.claude/session-env/caaf69a6-*/sessionstart-hook-*.sh` shows about 11 KB, and a Bash call runs.
 
+## At the install of session-kit 0.56.7
+
+### main, A110: the handoff has a ceiling of its own
+
+`session-rulebook` counts `CLAUDE.local.md` against its own ceiling, 800 words or `local` under `rulebook` in `.claude/claude-kit.json`, apart from the rules' budget. A project whose rules' budget was set with the handoff inside it gains those words. To see: in tagents' lane1, `scripts/rulebook` prints a `handoff:` line, and its `rules:` line lists the rule files alone.
+
 ## On each machine whose ~/.claude/CLAUDE.md links to the kit
 
 ### main, A80: the global rules imported into the user's file

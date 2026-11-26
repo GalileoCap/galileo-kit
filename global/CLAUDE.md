@@ -54,7 +54,7 @@ The record of why a project is what it is, one file per entry under `docs/intent
 ## Gates and tests
 
 - **Quality gates are zero warnings.** A warning is a failure, and the bar is not lowered to pass it.
-- **The rulebook has a word budget.** `session-rulebook` holds what every turn loads, and the skills apart, to `rulebook` in `.claude/claude-kit.json`. A rule that takes the rulebook over removes another.
+- **The rulebook has a word budget.** `session-rulebook` holds what every turn loads, with the handoff and the skills apart, to `rulebook` in `.claude/claude-kit.json`. A rule that takes the rulebook over removes another.
 - **A suppression or a type escape carries its reason in place, and the index lists them.** Each marker (`noqa`, `type: ignore`, `@ts-expect-error`, `Any`, a cast out of `object` or `unknown`, a rule relaxed in config) has a few words of why on its line or the line above. `session-suppressions index` writes `docs/suppressions.md`, and `check` is the gate.
 - **No run goes on without a decision.** A run that may last goes through `session-watched -- <command>`, which ends it after five minutes without progress with exit 125 and its diagnostics. Report their path.
 - **A slow test is a smell, and a danger until it is acknowledged.** Give every test a timeout of a few seconds. One that needs more stays only when the owner accepts it, with its reason beside it. A cap is never raised to fit a run.

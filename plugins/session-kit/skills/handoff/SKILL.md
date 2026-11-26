@@ -54,7 +54,8 @@ for this file, keep them too.
 - No secrets.
 - An id carries its name at its first mention in each section
   (`A20`, one module per concern). `session-intent names` prints them.
-- Under about eighty lines. Detail that needs more belongs in a document or
+- Under about eighty lines, and under the handoff's ceiling, which
+  `session-rulebook` holds (800 words unless `local` sets another). Detail that needs more belongs in a document or
   a commit message.
 - Afterwards say in one line that the handoff is written. Do not repeat the
   file.

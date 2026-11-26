@@ -45,7 +45,8 @@ def five(n: int) -> str:
     return " ".join(["word"] * n) + "\n"
 
 
-# The rules group: the user's file with its import, the project's file, its rules directory, the handoff. An import line is a word the model reads.
+# The rules group: the user's file with its import, the project's file, its rules directory. An import line is a word the model reads.
+# The handoff is a group of its own, under its ceiling.
 claude_dir = tree({"CLAUDE.md": "@global/rules.md\n" + five(10), "global/rules.md": five(100)})
 root = tree({
     "CLAUDE.md": five(20) + "@docs/more.md\n",
@@ -57,7 +58,7 @@ root = tree({
 })
 code, out = run(root, claude_dir)
 case("every file a turn loads is counted, imports included, and the totals are under the default budgets",
-     code == 0 and "rules: 147 of 7,500 words" in out and "skills: 30 of 16,000 words" in out, out)
+     code == 0 and "rules: 140 of 7,500 words" in out and "handoff: 7 of 800 words" in out and "skills: 30 of 16,000 words" in out, out)
 case("each file is listed with its count", "    100  ~/" in out or "    100  " in out and "global/rules.md" in out and "      5  docs/more.md" in out, out)
 
 # The budgets and the extra skill files come from the project's settings.
@@ -65,8 +66,14 @@ Path(root, ".claude/claude-kit.json").write_text(
     '{"rulebook": {"rules": 100, "skills": 60, "skills_from": ["plugins/*/skills/*/SKILL.md"]}}\n', encoding="utf-8")
 code, out = run(root, claude_dir)
 case("a group over its budget fails, naming the total and the budget",
-     code == 1 and "rules: 147 words over its budget of 100" in out and "skills: 70 words over its budget of 60" in out, out)
+     code == 1 and "rules: 140 words over its budget of 100" in out and "skills: 70 words over its budget of 60" in out, out)
 case("skills_from adds a plugin's skills to the skills group", "plugins/x/skills/b/SKILL.md" in out, out)
+
+# The handoff fails on its own ceiling, and never takes the rules over theirs.
+Path(root, ".claude/claude-kit.json").write_text('{"rulebook": {"rules": 140, "local": 5}}\n', encoding="utf-8")
+code, out = run(root, claude_dir)
+case("a handoff over its ceiling fails alone, the rules at their budget pass",
+     code == 1 and "handoff: 7 words over its budget of 5" in out and "rules: 140 of 140 words" in out, out)
 
 # A file that is missing is skipped, and an import loop is read once.
 root = tree({"CLAUDE.md": "@CLAUDE.md\n@gone.md\n" + five(4)})

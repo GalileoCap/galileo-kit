@@ -38,7 +38,7 @@
 
 **A deliverable is a file.** A published page is not versioned with the code it describes: it cannot be read at a commit, it does not travel with a branch, and nobody reviews it with the change. A document that outlives the tree it describes is a document nobody can check.
 
-**Every diagram is a mermaid block.** An ASCII diagram breaks under any proportional font and cannot be edited without redrawing it. Mermaid renders in the places the owner reads (GitHub, GitLab, the editor), and a block that does not parse shows as an error, hence the one render. The owner's `Decide:` in tagents `demo-misc`, 2026-11-03: "From now I want every diagram in mermaid, no ascii".
+**Every diagram is a mermaid block.** An ASCII diagram breaks under any proportional font and cannot be edited without redrawing it. Mermaid renders in the places the owner reads (GitHub, GitLab, the editor), and a block that does not parse shows as an error, which a single render catches. The owner's `Decide:` in tagents `demo-misc`, 2026-11-03: "From now I want every diagram in mermaid, no ascii".
 
 **A new document gets its line in the index in the commit that adds it.** A document nobody is sent to is read by nobody, and a project's list of documents rots in both directions: the file added without its line, and the line kept after its file was renamed. generic-app held the first with a loop in its gate. The kit's check holds both, since a dangling path is how a stale line announces itself.
 
@@ -89,7 +89,7 @@
 
 **Quality gates are zero warnings.** A gate that tolerates warnings stops being read: a new warning arrives among fifty old ones and nobody sees it. At zero, every new one is visible the moment it appears.
 
-**The rulebook has a word budget.** Instruction following degrades as instructions stack, and a rulebook grows one reasonable rule at a time: the first project's reached about 26,800 tokens read on every turn before it was split into skills and put under a budget. A budget makes each new rule cost an old one, which is the only pressure that keeps the file read. The skills are budgeted apart because a skill loads when its work starts and a rule on every turn.
+**The rulebook has a word budget.** Instruction following degrades as instructions stack, and a rulebook grows one reasonable rule at a time: the first project's reached about 26,800 tokens read on every turn before it was split into skills and put under a budget. A budget makes each new rule cost an old one, which is the only pressure that keeps the file read. The skills are budgeted apart because a skill loads when its work starts and a rule on every turn. The handoff has a ceiling of its own: it is a session's state and not a rule, and when it shared the rules' budget a long handoff failed a proof as if a rule had been added (tagents, 2026-11-26).
 
 **A suppression or a type escape carries its reason in place, and the index lists them.** Each one decides that the check is wrong at this site, and they accumulate without anybody deciding that in aggregate. The first rule asked the owner's approval for each, and the approval became a queue of rows nobody got to, with the reason far from the code it excused. A reason beside the marker is read by whoever reads the code, a check holds that it is there, and the generated index is where the owner reviews them all at once, when they choose. Refactoring a suppression away only gives a check back.
 
